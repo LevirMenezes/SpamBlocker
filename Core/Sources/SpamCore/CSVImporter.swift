@@ -12,7 +12,8 @@ public enum CSVImportError: Error, Equatable, LocalizedError {
     }
 }
 
-/// Reads `numero;rotulo;acao` lines. Only the number is required; `A..B` means a range.
+/// Reads `numero;rotulo;acao` lines. Only the number is required; `A..B` means a range
+/// and `11 4003*` every number that starts with the prefix.
 public enum CSVImporter {
     public struct Row: Equatable, Sendable {
         public let line: Int
@@ -91,10 +92,16 @@ public enum CSVImporter {
     }
 
     private static func makeRule(_ fields: [String]) throws -> SpamRule {
-        let numbers = fields[0].components(separatedBy: "..")
-        guard numbers.count <= 2 else { throw PhoneNumberError.invalid }
-        let first = try PhoneNumber(parsing: numbers[0])
-        let last = try numbers.count == 2 ? PhoneNumber(parsing: numbers[1]) : first
+        let first: PhoneNumber
+        let last: PhoneNumber
+        if fields[0].hasSuffix("*") {
+            (first, last) = try NumberPrefix.range(parsing: String(fields[0].dropLast()))
+        } else {
+            let numbers = fields[0].components(separatedBy: "..")
+            guard numbers.count <= 2 else { throw PhoneNumberError.invalid }
+            first = try PhoneNumber(parsing: numbers[0])
+            last = try numbers.count == 2 ? PhoneNumber(parsing: numbers[1]) : first
+        }
         let action: SpamRule.Action
         switch fields.count > 2 ? fields[2].lowercased() : "" {
         case "", "bloquear", "block": action = .block

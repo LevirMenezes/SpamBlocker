@@ -59,6 +59,17 @@ final class RuleStore: ObservableObject {
         try commit(updated)
     }
 
+    /// Swaps the rules inside a suggested range for one rule that blocks the whole range.
+    func apply(_ suggestion: Patterns.Suggestion) {
+        var updated = book
+        do {
+            try updated.replace(ids: Set(suggestion.replaces), with: suggestion.makeRule())
+            try commit(updated)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func remove(ids: Set<SpamRule.ID>) {
         var updated = book
         updated.remove(ids: ids)

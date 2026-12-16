@@ -41,6 +41,14 @@ public struct RuleBook: Equatable, Sendable {
         numberCount = rules.reduce(0) { $0 + $1.numberCount }
     }
 
+    /// Swaps rules for one that covers them, all or nothing: on error the book is unchanged.
+    public mutating func replace(ids: Set<SpamRule.ID>, with rule: SpamRule) throws {
+        var updated = self
+        updated.remove(ids: ids)
+        try updated.insert(rule)
+        self = updated
+    }
+
     /// Adds every rule that fits and returns the others. Existing rules always win.
     @discardableResult
     public mutating func merge(_ candidates: [SpamRule]) -> [Rejection] {

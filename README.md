@@ -26,10 +26,18 @@ Se a pasta aparecer como **Indisponível**, preencha `CallDirectory/seed.csv`, g
 numero;rotulo;acao
 11 98765-4321;Banco X;identificar
 0303 123 4567;Telemarketing;bloquear
+11 4003*;Central X;bloquear
 1130000000..1130000099;Central Y;bloquear
 ```
 
-Só o número é obrigatório. A ação padrão é bloquear. `A..B` é uma faixa de até 10.000 números, e a lista toda vai até 100.000.
+Só o número é obrigatório. A ação padrão é bloquear. `A..B` é uma faixa de até 10.000 números, `11 4003*` bloqueia todos os números que começam com esse prefixo (até 10.000), e a lista toda vai até 100.000.
+
+## Padrões
+
+A aba **Padrões** analisa a sua própria lista, porque o iOS não informa as chamadas ao app:
+
+- **Origem:** quantas regras de bloqueio vêm de cada DDD (com o estado), de 0303/0800 ou do exterior.
+- **Sugestões:** quando 3 ou mais números bloqueados só mudam nos 4 últimos dígitos, o app sugere bloquear o bloco de 10.000. As regras do bloco viram uma só. Blocos com regra de "identificar" ou com faixa que passa da borda ficam de fora.
 
 ## Estrutura
 
@@ -44,7 +52,7 @@ Só o número é obrigatório. A ação padrão é bloquear. `A..B` é uma faixa
 ## Limites
 
 - O iOS não avisa o app de cada chamada, então não há histórico de bloqueios.
-- A API não aceita prefixo, só números completos.
+- A API não aceita prefixo, só números completos. Por isso não dá para bloquear um DDD ou uma região inteira: o prefixo do app vira uma lista de até 10.000 números.
 - Chamadas do WhatsApp e SMS ficam de fora.
 - A forma como 0800 e 0303 chegam ao iOS depende da operadora. Confira com uma chamada real.
 

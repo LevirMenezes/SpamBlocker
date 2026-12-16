@@ -30,26 +30,7 @@ public struct PhoneNumber: Hashable, Comparable, Sendable {
 
     /// Parses user input. Numbers without "+" are treated as Brazilian.
     public init(parsing text: String) throws {
-        var digits = ""
-        var hasPlus = false
-        for scalar in text.unicodeScalars {
-            switch scalar {
-            case "0"..."9":
-                digits.unicodeScalars.append(scalar)
-            case "+" where digits.isEmpty && !hasPlus:
-                hasPlus = true
-            case "-", "(", ")", ".", "/":
-                continue
-            default:
-                // Copying from the Phone app can bring invisible formatting marks and odd dashes.
-                let category = scalar.properties.generalCategory
-                guard category == .spaceSeparator || category == .format || category == .dashPunctuation
-                        || category == .control else {
-                    throw PhoneNumberError.invalidCharacters
-                }
-            }
-        }
-        guard !digits.isEmpty else { throw PhoneNumberError.empty }
+        let (digits, hasPlus) = try Self.digits(in: text)
 
         let normalized: String
         if hasPlus {
@@ -70,13 +51,40 @@ public struct PhoneNumber: Hashable, Comparable, Sendable {
         try self.init(normalized: value)
     }
 
+    /// Keeps the digits and drops formatting. Fails on anything that is not part of a phone number.
+    static func digits(in text: String) throws -> (digits: String, hasPlus: Bool) {
+        var digits = ""
+        var hasPlus = false
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "0"..."9":
+                digits.unicodeScalars.append(scalar)
+            case "+" where digits.isEmpty && !hasPlus:
+                hasPlus = true
+            case "-", "(", ")", ".", "/":
+                continue
+            default:
+                // Copying from the Phone app can bring invisible formatting marks and odd dashes.
+                let category = scalar.properties.generalCategory
+                guard category == .spaceSeparator || category == .format || category == .dashPunctuation
+                        || category == .control else {
+                    throw PhoneNumberError.invalidCharacters
+                }
+            }
+        }
+        guard !digits.isEmpty else { throw PhoneNumberError.empty }
+        return (digits, hasPlus)
+    }
+
+    /// Service prefixes (0300, 0303, 0500, 0800, 0900): 10 national digits, no area code.
+    static let nonGeographic: Set<String> = ["300", "303", "500", "800", "900"]
+
     /// Validates a national number (no trunk "0") and returns it prefixed with the country code.
     private static func brazilian(_ national: String) throws -> String {
         let digits = Array(national)
         if digits.count == 8 || digits.count == 9 { throw PhoneNumberError.missingAreaCode }
         guard digits.count == 10 || digits.count == 11 else { throw PhoneNumberError.invalid }
 
-        let nonGeographic = ["300", "303", "500", "800", "900"]
         if digits.count == 10, nonGeographic.contains(String(digits[0..<3])) {
             return "55" + national
         }
