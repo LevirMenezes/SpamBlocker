@@ -1,0 +1,68 @@
+name: SpamBlocker
+options:
+  minimumXcodeGenVersion: 2.40.0
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Change this if the identifier is already taken in your Apple account.
+    APP_BUNDLE_ID: br.dev.spamblocker
+    APP_GROUP_ID: group.$(APP_BUNDLE_ID)
+packages:
+  SpamCore:
+    path: Core
+targets:
+  SpamBlocker:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources: [App]
+    dependencies:
+      - target: CallDirectory
+      - package: SpamCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Bloqueador
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        AppGroupIdentifier: $(APP_GROUP_ID)
+    entitlements:
+      path: App/SpamBlocker.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  CallDirectory:
+    type: app-extension
+    platform: iOS
+    sources: [CallDirectory]
+    dependencies:
+      - package: SpamCore
+    info:
+      path: CallDirectory/Info.plist
+      properties:
+        CFBundleDisplayName: Bloqueador
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.callkit.call-directory
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CallDirectoryHandler
+    entitlements:
+      path: CallDirectory/CallDirectory.entitlements
+      properties:
+        com.apple.security.application-groups: [$(APP_GROUP_ID)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).CallDirectory
