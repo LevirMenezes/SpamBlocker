@@ -8,6 +8,11 @@ public enum NumberExtractor {
         public var numbers: [PhoneNumber] = []
         /// Stretches with enough digits to be a phone number that did not parse (usually missing the area code).
         public var unrecognized: [String] = []
+
+        public init(numbers: [PhoneNumber] = [], unrecognized: [String] = []) {
+            self.numbers = numbers
+            self.unrecognized = unrecognized
+        }
     }
 
     public static let maxCharacters = 1_000_000
