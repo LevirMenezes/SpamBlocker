@@ -30,7 +30,7 @@ struct HelpView: View {
                     Step(icon: "doc.on.clipboard", text: "Na aba Números, toque em Importar > Colar números e cole "
                         + "qualquer texto: uma lista, uma mensagem, suas anotações. O app acha os números com DDD.")
                     Step(icon: "phone", text: "Os bloqueados nos Ajustes do iPhone não podem ser lidos pelo app. "
-                        + "Para trazê-los, abra Telefone > Recentes, toque no ⓘ, segure o número, copie e cole aqui.")
+                        + "Para trazê-los, tire capturas de Ajustes > Telefone > Contatos bloqueados e use Importar > Colar números > Ler de capturas de tela.")
                     Step(icon: "doc.text", text: "Ou escolha Importar > Arquivo CSV. Uma linha por regra:")
                     Text("numero;rotulo;acao\n11 98765-4321;Banco X;identificar\n0303 123*;Telemarketing;bloquear\n"
                         + "1130000000..1130000099;Central;bloquear")

@@ -24,7 +24,7 @@ Se a pasta aparecer como **Indisponível**, preencha `CallDirectory/seed.csv`, g
 
 Em **Números > Importar > Colar números**, cole qualquer texto (lista, mensagem, anotações). O app acha os números com DDD, ignora datas, horas e valores, mostra quais já estão na lista e quais não reconheceu (normalmente por falta de DDD), e só então adiciona.
 
-O iOS não deixa apps lerem a lista de bloqueados dos Ajustes nem o histórico de chamadas. Para trazer esses números, copie cada um em Telefone > Recentes e cole aqui.
+O iOS não deixa apps lerem a lista de bloqueados dos Ajustes nem o histórico de chamadas. Para trazer esses números, tire capturas de **Ajustes > Telefone > Contatos bloqueados** (ou de Telefone > Recentes) e use **Ler de capturas de tela**: o app lê o texto das imagens no aparelho (Vision) e põe na caixa de texto, onde você revisa antes de adicionar. Depois da importação, a análise de padrões sugere os blocos.
 
 ## CSV
 
