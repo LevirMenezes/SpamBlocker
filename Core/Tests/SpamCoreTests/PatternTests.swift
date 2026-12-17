@@ -95,6 +95,32 @@ final class PatternTests: XCTestCase {
         XCTAssertEqual(book, original)
     }
 
+    func testAppliesEverySuggestionAtOnce() throws {
+        let book = try RuleBook(rules: [
+            rule(551_140_030_001), rule(551_140_030_002), rule(551_140_030_003),
+            rule(5_511_987_650_001), rule(5_511_987_650_002), rule(5_511_987_650_003),
+            rule(552_133_334_444),
+        ])
+        let suggestions = Patterns.suggestions(in: book)
+        XCTAssertEqual(suggestions.count, 2)
+
+        let applied = try Patterns.apply(suggestions, to: book)
+        XCTAssertEqual(applied.rules.count, 3)
+        XCTAssertEqual(applied.numberCount, 20_001)
+        XCTAssertTrue(Patterns.suggestions(in: applied).isEmpty)
+    }
+
+    func testApplyingAllIsAllOrNothing() throws {
+        let book = try RuleBook(rules: [
+            rule(551_140_030_001), rule(551_140_030_002), rule(551_140_030_003),
+        ])
+        let stale = Patterns.suggestions(in: book)
+        // The list changed after the suggestion was made: a new rule now sits in the block.
+        var changed = book
+        try changed.insert(rule(551_140_030_500))
+        XCTAssertThrowsError(try Patterns.apply(stale, to: changed))
+    }
+
     func testLabelTiesAreDeterministic() throws {
         let book = try RuleBook(rules: [
             rule(551_140_030_001, nil, "B"), rule(551_140_030_002, nil, "A"), rule(551_140_030_003, nil, "C"),

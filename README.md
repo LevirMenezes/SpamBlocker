@@ -20,6 +20,12 @@ Com Apple ID grátis, a assinatura vence em 7 dias. Reinstale por cima, com o me
 
 Se a pasta aparecer como **Indisponível**, preencha `CallDirectory/seed.csv`, gere outro build e reinstale. Nesse modo, a lista só muda com um novo build.
 
+## Colar números
+
+Em **Números > Importar > Colar números**, cole qualquer texto (lista, mensagem, anotações). O app acha os números com DDD, ignora datas, horas e valores, mostra quais já estão na lista e quais não reconheceu (normalmente por falta de DDD), e só então adiciona.
+
+O iOS não deixa apps lerem a lista de bloqueados dos Ajustes nem o histórico de chamadas. Para trazer esses números, copie cada um em Telefone > Recentes e cole aqui.
+
 ## CSV
 
 ```csv
@@ -37,6 +43,7 @@ Só o número é obrigatório. A ação padrão é bloquear. `A..B` é uma faixa
 A aba **Padrões** analisa a sua própria lista, porque o iOS não informa as chamadas ao app:
 
 - **Origem:** quantas regras de bloqueio vêm de cada DDD (com o estado), de 0303/0800 ou do exterior.
+- **Automático:** a análise roda a cada mudança. A aba mostra um contador com o número de sugestões, e o resumo de cada importação lista os blocos que os números novos revelaram, com opção de bloquear na hora. Nada é bloqueado sem confirmação.
 - **Sugestões:** quando 3 ou mais números bloqueados só mudam nos 4 últimos dígitos, o app sugere bloquear o bloco de 10.000. As regras do bloco viram uma só. Blocos com regra de "identificar" ou com faixa que passa da borda ficam de fora.
 
 ## Estrutura

@@ -45,6 +45,16 @@ public enum Patterns {
         }
     }
 
+    /// Applies every suggestion, all or nothing. Suggestions from one call to `suggestions(in:)`
+    /// never share rules, because a rule that touches two blocks keeps both blocks out.
+    public static func apply(_ suggestions: [Suggestion], to book: RuleBook) throws -> RuleBook {
+        var updated = book
+        for suggestion in suggestions {
+            try updated.replace(ids: Set(suggestion.replaces), with: suggestion.makeRule())
+        }
+        return updated
+    }
+
     private static func mostCommonLabel(_ rules: [SpamRule]) -> String {
         var counts: [String: Int] = [:]
         for rule in rules { counts[rule.label, default: 0] += 1 }

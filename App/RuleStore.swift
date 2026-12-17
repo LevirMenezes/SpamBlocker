@@ -15,10 +15,16 @@ final class RuleStore: ObservableObject {
     struct ImportReport: Identifiable {
         let id = UUID()
         let imported: Int
-        let issues: [CSVImporter.Issue]
+        let issues: [String]
+        /// Blocks that only became suggestions because of this import.
+        let newSuggestions: [Patterns.Suggestion]
     }
 
-    @Published private(set) var book = RuleBook()
+    @Published private(set) var book = RuleBook() {
+        didSet { suggestions = Patterns.suggestions(in: book) }
+    }
+    /// Recomputed on every change, so the Patterns tab can show a badge without asking.
+    @Published private(set) var suggestions: [Patterns.Suggestion] = []
     @Published private(set) var syncState: SyncState = .idle
     /// nil while unknown.
     @Published private(set) var isExtensionEnabled: Bool?
@@ -51,6 +57,8 @@ final class RuleStore: ObservableObject {
                 errorMessage = "Não consegui ler a lista salva. Feche e abra o app antes de mudar algo."
             }
         }
+        // didSet does not run inside init.
+        suggestions = Patterns.suggestions(in: book)
     }
 
     func add(_ rule: SpamRule) throws {
@@ -59,12 +67,24 @@ final class RuleStore: ObservableObject {
         try commit(updated)
     }
 
-    /// Swaps the rules inside a suggested range for one rule that blocks the whole range.
-    func apply(_ suggestion: Patterns.Suggestion) {
-        var updated = book
+    /// Swaps the rules inside each suggested range for one rule that blocks the whole range.
+    /// All or nothing: if one suggestion no longer fits, the list stays as it was.
+    func apply(_ suggestions: [Patterns.Suggestion]) {
         do {
-            try updated.replace(ids: Set(suggestion.replaces), with: suggestion.makeRule())
-            try commit(updated)
+            try commit(Patterns.apply(suggestions, to: book))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Adds numbers found in pasted text, one rule each.
+    func importNumbers(_ numbers: [PhoneNumber], label: String, action: SpamRule.Action) {
+        do {
+            let rules = try numbers.map { try SpamRule(first: $0, label: label, action: action) }
+            var updated = book
+            let rejections = updated.merge(rules)
+            try finishImport(updated, imported: rules.count - rejections.count,
+                             issues: rejections.map { "\($0.rule.first.formatted): \($0.reason.localizedDescription)" })
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -92,18 +112,27 @@ final class RuleStore: ObservableObject {
 
             var updated = book
             let rejections = updated.merge(parsed.rows.map(\.rule))
-            if updated != book { try commit(updated) }
 
             let lines = Dictionary(uniqueKeysWithValues: parsed.rows.map { ($0.rule.id, $0.line) })
             let conflicts = rejections.map {
                 CSVImporter.Issue(line: lines[$0.rule.id] ?? 0, message: $0.reason.localizedDescription)
             }
-            importReport = ImportReport(
-                imported: parsed.rows.count - rejections.count,
-                issues: (parsed.issues + conflicts).sorted { $0.line < $1.line })
+            try finishImport(
+                updated, imported: parsed.rows.count - rejections.count,
+                issues: (parsed.issues + conflicts).sorted { $0.line < $1.line }.map { "Linha \($0.line): \($0.message)" })
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Saves the import and runs the pattern analysis on the result, so the report can
+    /// point at blocks the new numbers revealed.
+    private func finishImport(_ updated: RuleBook, imported: Int, issues: [String]) throws {
+        let before = Set(suggestions.map(\.id))
+        if updated != book { try commit(updated) }
+        importReport = ImportReport(
+            imported: imported, issues: issues,
+            newSuggestions: suggestions.filter { !before.contains($0.id) })
     }
 
     /// Asks iOS to reload the list. Changes made during a reload trigger another one at the end.

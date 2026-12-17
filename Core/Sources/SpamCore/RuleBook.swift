@@ -77,14 +77,25 @@ public struct RuleBook: Equatable, Sendable {
         return rejected
     }
 
+    /// The rule that already covers the number, if any.
+    public func rule(containing number: PhoneNumber) -> SpamRule? {
+        let index = firstRule(endingAtOrAfter: number)
+        return index < rules.count && rules[index].first <= number ? rules[index] : nil
+    }
+
     private func overlapsExisting(_ rule: SpamRule) -> Bool {
-        // Binary search for the first existing rule that ends at or after the new one starts.
+        let index = firstRule(endingAtOrAfter: rule.first)
+        return index < rules.count && rules[index].first <= rule.last
+    }
+
+    /// Binary search: index of the first rule whose last number is at or after `number`.
+    private func firstRule(endingAtOrAfter number: PhoneNumber) -> Int {
         var low = 0
         var high = rules.count
         while low < high {
             let middle = (low + high) / 2
-            if rules[middle].last < rule.first { low = middle + 1 } else { high = middle }
+            if rules[middle].last < number { low = middle + 1 } else { high = middle }
         }
-        return low < rules.count && rules[low].first <= rule.last
+        return low
     }
 }

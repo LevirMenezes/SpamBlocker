@@ -7,6 +7,7 @@ struct RuleListView: View {
     @State private var search = ""
     @State private var isAdding = false
     @State private var isImporting = false
+    @State private var isPasting = false
 
     private var visibleRules: [SpamRule] {
         guard !search.isEmpty else { return store.book.rules }
@@ -44,11 +45,17 @@ struct RuleListView: View {
             .navigationTitle("Números")
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { isImporting = true } label: { Label("Importar CSV", systemImage: "square.and.arrow.down") }
+                    Menu {
+                        Button { isPasting = true } label: { Label("Colar números", systemImage: "doc.on.clipboard") }
+                        Button { isImporting = true } label: { Label("Arquivo CSV", systemImage: "doc.text") }
+                    } label: {
+                        Label("Importar", systemImage: "square.and.arrow.down")
+                    }
                     Button { isAdding = true } label: { Label("Adicionar", systemImage: "plus") }
                 }
             }
             .sheet(isPresented: $isAdding) { AddRuleView() }
+            .sheet(isPresented: $isPasting) { PasteImportView() }
             .sheet(item: $store.importReport) { ImportReportView(report: $0) }
             .fileImporter(isPresented: $isImporting, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
                 switch result {
@@ -80,7 +87,9 @@ private struct RuleRow: View {
 
 private struct ImportReportView: View {
     let report: RuleStore.ImportReport
+    @EnvironmentObject private var store: RuleStore
     @Environment(\.dismiss) private var dismiss
+    @State private var isConfirming = false
     private let maxVisible = 200
 
     var body: some View {
@@ -90,10 +99,29 @@ private struct ImportReportView: View {
                     LabeledContent("Importadas", value: "\(report.imported)")
                     LabeledContent("Recusadas", value: "\(report.issues.count)")
                 }
+                if !report.newSuggestions.isEmpty {
+                    Section {
+                        ForEach(report.newSuggestions) { suggestion in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(suggestion.first.formatted) até \(suggestion.last.formatted)").monospacedDigit()
+                                Text("\(suggestion.replaces.count) números seus neste bloco")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Button("Bloquear \(report.newSuggestions.count == 1 ? "o bloco" : "os \(report.newSuggestions.count) blocos")") {
+                            isConfirming = true
+                        }
+                    } header: {
+                        Text("Padrões encontrados")
+                    } footer: {
+                        Text("Os números importados se repetem nesses blocos. Você também pode decidir depois na aba Padrões.")
+                    }
+                }
                 if !report.issues.isEmpty {
-                    Section("Linhas recusadas") {
+                    Section("Recusados") {
                         ForEach(Array(report.issues.prefix(maxVisible).enumerated()), id: \.offset) { _, issue in
-                            Text("Linha \(issue.line): \(issue.message)")
+                            Text(issue)
                         }
                         if report.issues.count > maxVisible {
                             Text("E mais \(report.issues.count - maxVisible).").foregroundStyle(.secondary)
@@ -104,6 +132,17 @@ private struct ImportReportView: View {
             .navigationTitle("Importação")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Fechar") { dismiss() } }
+            .confirmationDialog("Bloquear os blocos inteiros?", isPresented: $isConfirming, titleVisibility: .visible) {
+                Button("Bloquear \((Patterns.blockSize * Int64(report.newSuggestions.count)).formatted()) números") {
+                    // Applies the current suggestions for these blocks, in case the list changed meanwhile.
+                    let ids = Set(report.newSuggestions.map(\.id))
+                    store.apply(store.suggestions.filter { ids.contains($0.id) })
+                    dismiss()
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Números legítimos desses blocos também deixam de tocar.")
+            }
         }
     }
 }

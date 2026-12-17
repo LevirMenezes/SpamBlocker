@@ -22,11 +22,16 @@ struct HelpView: View {
                 }
                 Section("3. Use os padrões") {
                     Step(icon: "chart.bar", text: "A aba Padrões mostra de qual DDD vêm os números que você bloqueou.")
-                    Step(icon: "wand.and.stars", text: "Quando 3 números seus só mudam no final, ela sugere bloquear "
-                        + "o bloco inteiro. Golpes costumam trocar de número dentro do mesmo bloco.")
+                    Step(icon: "wand.and.stars", text: "A análise roda sozinha a cada mudança. Quando 3 números seus só "
+                        + "mudam no final, a aba ganha um número vermelho e sugere bloquear o bloco inteiro. "
+                        + "Golpes costumam trocar de número dentro do mesmo bloco.")
                 }
                 Section("4. Importe uma lista") {
-                    Step(icon: "square.and.arrow.down", text: "Toque em Importar CSV na aba Números. Uma linha por regra:")
+                    Step(icon: "doc.on.clipboard", text: "Na aba Números, toque em Importar > Colar números e cole "
+                        + "qualquer texto: uma lista, uma mensagem, suas anotações. O app acha os números com DDD.")
+                    Step(icon: "phone", text: "Os bloqueados nos Ajustes do iPhone não podem ser lidos pelo app. "
+                        + "Para trazê-los, abra Telefone > Recentes, toque no ⓘ, segure o número, copie e cole aqui.")
+                    Step(icon: "doc.text", text: "Ou escolha Importar > Arquivo CSV. Uma linha por regra:")
                     Text("numero;rotulo;acao\n11 98765-4321;Banco X;identificar\n0303 123*;Telemarketing;bloquear\n"
                         + "1130000000..1130000099;Central;bloquear")
                         .font(.caption.monospaced())

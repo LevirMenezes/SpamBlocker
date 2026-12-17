@@ -6,9 +6,10 @@ import SwiftUI
 struct PatternsView: View {
     @EnvironmentObject private var store: RuleStore
     @State private var pending: Patterns.Suggestion?
+    @State private var isConfirmingAll = false
 
     var body: some View {
-        let suggestions = Patterns.suggestions(in: store.book)
+        let suggestions = store.suggestions
         let origins = Patterns.origins(in: store.book)
         NavigationStack {
             List {
@@ -18,6 +19,9 @@ struct PatternsView: View {
                     }
                     ForEach(suggestions) { suggestion in
                         Button { pending = suggestion } label: { SuggestionRow(suggestion: suggestion) }
+                    }
+                    if suggestions.count > 1 {
+                        Button("Aplicar todas (\(suggestions.count))") { isConfirmingAll = true }
                     }
                 } header: {
                     Text("Sugestões")
@@ -38,11 +42,21 @@ struct PatternsView: View {
             .confirmationDialog(
                 "Bloquear o bloco inteiro?", isPresented: isConfirming, titleVisibility: .visible, presenting: pending
             ) { suggestion in
-                Button("Bloquear \(Patterns.blockSize.formatted()) números") { store.apply(suggestion) }
+                Button("Bloquear \(Patterns.blockSize.formatted()) números") { store.apply([suggestion]) }
                 Button("Cancelar", role: .cancel) {}
             } message: { suggestion in
                 Text("\(suggestion.first.formatted) até \(suggestion.last.formatted). "
                     + "As \(suggestion.replaces.count) regras desse bloco viram uma só.")
+            }
+            .confirmationDialog(
+                "Bloquear \(suggestions.count) blocos inteiros?", isPresented: $isConfirmingAll, titleVisibility: .visible
+            ) {
+                Button("Bloquear \((Patterns.blockSize * Int64(suggestions.count)).formatted()) números") {
+                    store.apply(suggestions)
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Cada bloco vira uma regra só. Números legítimos desses blocos também deixam de tocar.")
             }
         }
     }

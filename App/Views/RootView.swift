@@ -19,6 +19,8 @@ struct RootView: View {
                 .tag(Tab.numbers)
             PatternsView()
                 .tabItem { Label("Padrões", systemImage: "chart.bar") }
+                // The analysis runs on every change; the badge says when it found something.
+                .badge(store.suggestions.count)
                 .tag(Tab.patterns)
             StatusView()
                 .tabItem { Label("Status", systemImage: "checkmark.shield") }
